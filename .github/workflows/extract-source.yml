@@ -1,3 +1,4 @@
+
 name: Extract Crossover Font Source
 
 on:
@@ -12,10 +13,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Extract project
+      - name: Find and extract ZIP
         run: |
+          ZIP=$(find . -type f -iname "*.zip" -not -path "./.git/*" | head -n 1)
+
+          if [ -z "$ZIP" ]; then
+            echo "No ZIP file found!"
+            exit 1
+          fi
+
+          echo "Found: $ZIP"
           mkdir source
-          unzip -q Crossover-Font-Fabric-Source.zip -d source
+          unzip -q "$ZIP" -d source
           cp -R source/. .
           rm -rf source
 
@@ -25,6 +34,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git diff --cached --quiet || (
-            git commit -m "Extract Fabric source project"
+            git commit -m "Update Crossover Font source"
             git push
           )
