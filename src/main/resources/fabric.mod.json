@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "crossover_font",
+  "version": "${version}",
+  "name": "Crossover Font",
+  "description": "A per-player font selector prototype for supported weapon-name rendering.",
+  "authors": ["Crossover SMP"],
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.crossoverfont.CrossoverFontClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
