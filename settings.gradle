@@ -5,4 +5,5 @@ pluginManagement {
         mavenCentral()
     }
 }
-rootProject.name = 'Crossover-Font-Fabric'
+
+rootProject.name = 'Crossover-Font'

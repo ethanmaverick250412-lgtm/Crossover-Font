@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "dev.crossoverfont.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ItemStackNameMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

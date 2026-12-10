@@ -1,37 +1,33 @@
-# Crossover Font — Fabric client project
+# Crossover Font — Fabric client source
 
-Target: Minecraft Java 1.21.11, Fabric, Java 21.
+Client-side Fabric mod source for Minecraft Java 1.21.11.
 
-## Current status
+## Current implementation
 
-This is an **initial source scaffold**, not a finished mod and not a compiled JAR.
+- `/font` opens a two-column style selector.
+- Eight styles are included: Vanilla, Ranked, Royal, Inferno, Frostbite, Runic, Cyber, and Gothic.
+- The selected style is saved in `config/crossover-font.properties`.
+- A client-side mixin transforms the displayed names of the selected tool/weapon classes only: swords, axes, maces, spears, pickaxes, tridents, bows, and crossbows.
+- No item stats, recipes, models, or textures are changed.
 
-Included:
-- Fabric Loom Gradle project structure
-- Fabric client entrypoint
-- `/font` client command placeholder
-- dependency and metadata configuration
+## Important limitations
 
-Not included yet:
-- the eight actual font files/glyph designs
-- the font-selection GUI
-- per-player saved font preferences
-- weapon-name-only rendering/filtering
-- server plugin implementation
-- tested or compiled `.jar`
-
-The command intentionally reports that the selector is not implemented. It does not pretend to change item names or fonts.
+- This is a source project, **not a compiled JAR**.
+- It has not yet been compiled or tested in Minecraft.
+- The decorative styles use Unicode character substitutions. Exact glyph appearance depends on Minecraft's font fallback and the resource packs enabled by the player.
+- Runic is a visual transliteration approximation, not a historically accurate translation system.
+- This first client version does not synchronize preferences to other players. A separate server-side implementation and protocol are still needed for multiplayer per-viewer behavior.
 
 ## Build
 
-Use Java 21 and Gradle (or add the Gradle wrapper) then run:
+Use Java 21 and Gradle:
 
-```bash
+```sh
 gradle build
 ```
 
-The output JAR, if the configured dependency versions resolve and compilation succeeds, will be in `build/libs/`.
+The output JAR, if the build succeeds, will be in `build/libs/`.
 
-## Next implementation milestone
+## Install
 
-Implement the client font selection screen and persistent local preference, then implement weapon-name-only text rendering for the six requested weapon categories. Verify exact 1.21.11 Yarn APIs before compiling.
+After a successful build, place the resulting JAR in the Fabric client's `mods` folder along with Fabric API for Minecraft 1.21.11.
