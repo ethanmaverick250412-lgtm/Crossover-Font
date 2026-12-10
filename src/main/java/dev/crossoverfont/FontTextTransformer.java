@@ -4,6 +4,7 @@ package dev.crossoverfont;
 import java.util.Locale;
 
 public final class FontTextTransformer {
+
     private static final String ASCII =
         "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
@@ -12,25 +13,11 @@ public final class FontTextTransformer {
         "𝙖𝙗𝙘𝙙𝙚𝙛𝙜𝙝𝙞𝙟𝙠𝙡𝙢𝙣𝙤𝙥𝙦𝙧𝙨𝙩𝙪𝙫𝙬𝙭𝙮𝙯" +
         "𝟬𝟭𝟮𝟯𝟰𝟱𝟲𝟳𝟴𝟵";
 
-    // Royal: script-inspired lettering
-    private static final String ROYAL =
-        "𝒜𝒷𝒸𝒹𝒺𝒻𝒼𝒽𝒾𝒿𝓀𝓁𝓂𝓃𝑜𝓅𝓆𝓇𝓈𝓉𝓊𝓋𝓌𝓍𝓎𝓏" +
-        "𝒶𝒷𝒸𝒹𝑒𝒻𝑔𝒽𝒾𝒿𝓀𝓁𝓂𝓃𝑜𝓅𝓆𝓇𝓈𝓉𝓊𝓋𝓌𝓍𝓎𝓏" +
-        "0123456789";
-
-    // Inferno: full-width lettering
     private static final String INFERNO =
         "ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺ" +
         "ａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚ" +
         "０１２３４５６７８９";
 
-    // Frostbite: double-struck lowercase and distinctive uppercase
-    private static final String FROSTBITE =
-        "𝔸𝔹𝔻𝔼𝔽𝔾𝕀𝕁𝕂𝕃𝕄𝕆𝕊𝕋𝕌𝕍𝕎𝕏𝕐" +
-        "𝕒𝕓𝕔𝕕𝕖𝕗𝕘𝕙𝕚𝕛𝕜𝕝𝕞𝕟𝕠𝕡𝕢𝕣𝕤𝕥𝕦𝕧𝕨𝕩𝕪𝕫" +
-        "𝟘𝟙𝟚𝟛𝟜𝟝𝟞𝟟𝟠𝟡";
-
-    // Cyber: monospace digital lettering
     private static final String CYBER =
         "𝙰𝙱𝙲𝙳𝙴𝙵𝙶𝙷𝙸𝙹𝙺𝙻𝙼𝙽𝙾𝙿𝚀𝚁𝚂𝚃𝚄𝚅𝚆𝚇𝚈𝚉" +
         "𝚊𝚋𝚌𝚍𝚎𝚏𝚐𝚑𝚒𝚓𝚔𝚕𝚖𝚗𝚘𝚙𝚚𝚛𝚜𝚝𝚞𝚟𝚠𝚡𝚢𝚣" +
@@ -44,42 +31,56 @@ public final class FontTextTransformer {
     private FontTextTransformer() {}
 
     public static String transform(String input, FontStyle style) {
-        if (input == null || input.isEmpty() || style == null ||
-            style == FontStyle.VANILLA) {
-            return input;
-        }
+        if (input == null || style == null ||
+            style == FontStyle.VANILLA) return input;
 
-        if (style == FontStyle.RUNIC) {
-            return toRunic(input);
-        }
+        if (style == FontStyle.RUNIC) return toRunic(input);
 
-        String target = switch (style) {
-            case RANKED -> RANKED;
-            case ROYAL -> ROYAL;
-            case INFERNO -> INFERNO;
-            case FROSTBITE -> FROSTBITE;
-            case CYBER -> CYBER;
-            case GOTHIC -> GOTHIC;
-            default -> ASCII;
+        int[] source = ASCII.codePoints().toArray();
+        int[] target = switch (style) {
+            case RANKED -> RANKED.codePoints().toArray();
+            case ROYAL -> range(0x1D49C, 0x1D4B5,
+                                0x1D4B6, 0x1D4CF,
+                                0x30, 0x39);
+            case INFERNO -> INFERNO.codePoints().toArray();
+            case FROSTBITE -> range(0x1D538, 0x1D551,
+                                    0x1D552, 0x1D56B,
+                                    0x1D7D8, 0x1D7E1);
+            case CYBER -> CYBER.codePoints().toArray();
+            case GOTHIC -> GOTHIC.codePoints().toArray();
+            default -> source;
         };
 
-        int[] sourcePoints = ASCII.codePoints().toArray();
-        int[] targetPoints = target.codePoints().toArray();
+        if (source.length != target.length) return input;
 
-        if (sourcePoints.length != targetPoints.length) return input;
+        StringBuilder result = new StringBuilder();
 
-        StringBuilder result = new StringBuilder(input.length());
-
-        input.codePoints().forEach(codePoint -> {
-            int index = indexOf(sourcePoints, codePoint);
-            if (index >= 0) {
-                result.appendCodePoint(targetPoints[index]);
-            } else {
-                result.appendCodePoint(codePoint);
-            }
+        input.codePoints().forEach(cp -> {
+            int index = indexOf(source, cp);
+            result.appendCodePoint(index >= 0 ? target[index] : cp);
         });
 
         return result.toString();
+    }
+
+    private static int[] range(
+        int upperStart, int upperEnd,
+        int lowerStart, int lowerEnd,
+        int digitStart, int digitEnd
+    ) {
+        int[] result = new int[62];
+        int index = 0;
+
+        for (int cp = upperStart; cp <= upperEnd; cp++)
+            result[index++] = cp;
+
+        for (int cp = lowerStart; cp <= lowerEnd; cp++)
+            result[index++] = cp;
+
+        for (int cp = digitStart; cp <= digitEnd; cp++)
+            result[index++] = cp;
+
+        return result;
     }
 
     private static int indexOf(int[] values, int value) {
@@ -91,10 +92,10 @@ public final class FontTextTransformer {
 
     private static String toRunic(String input) {
         String upper = input.toUpperCase(Locale.ROOT);
-        StringBuilder result = new StringBuilder(upper.length());
+        StringBuilder result = new StringBuilder();
 
-        upper.codePoints().forEach(codePoint ->
-            result.appendCodePoint(switch (codePoint) {
+        upper.codePoints().forEach(cp ->
+            result.appendCodePoint(switch (cp) {
                 case 'A' -> 0x16A8;
                 case 'B' -> 0x16D2;
                 case 'C', 'K', 'Q' -> 0x16B2;
@@ -115,7 +116,7 @@ public final class FontTextTransformer {
                 case 'T' -> 0x16CF;
                 case 'U', 'V', 'W' -> 0x16A2;
                 case 'X', 'Z' -> 0x16C9;
-                default -> codePoint;
+                default -> cp;
             })
         );
 
