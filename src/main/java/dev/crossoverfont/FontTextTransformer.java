@@ -32,8 +32,6 @@ public final class FontTextTransformer {
         "𝕒𝕓𝕔𝕕𝕖𝕗𝕘𝕙𝕚𝕛𝕜𝕝𝕞𝕟𝕠𝕡𝕢𝕣𝕤𝕥𝕦𝕧𝕨𝕩𝕪𝕫" +
         "𝟘𝟙𝟚𝟛𝟜𝟝𝟞𝟟𝟠𝟡";
 
-    // Cyber is handled separately by toCyber()
-
     // Gothic: Fraktur
     private static final String GOTHIC =
         "𝔄𝔅ℭ𝔇𝔈𝔉𝔊ℌℑ𝔍𝔎𝔏𝔐𝔑𝔒𝔓𝔔ℜ𝔖𝔗𝔘𝔙𝔚𝔛𝔜ℨ" +
@@ -87,17 +85,27 @@ public final class FontTextTransformer {
         return result.toString();
     }
 
+    // Cyber: digital terminal style
     private static String toCyber(String input) {
         String upper = input.toUpperCase(Locale.ROOT);
-        StringBuilder result = new StringBuilder();
+        StringBuilder result = new StringBuilder(">> ");
 
         upper.codePoints().forEach(codePoint -> {
-            if (result.length() > 0) {
-                result.append('|');
+            switch (codePoint) {
+                case 'A' -> result.append('4');
+                case 'E' -> result.append('3');
+                case 'I' -> result.append('1');
+                case 'O' -> result.append('0');
+                case 'S' -> result.append('5');
+                case 'T' -> result.append('7');
+                case 'B' -> result.append('8');
+                case 'G' -> result.append('6');
+                case ' ' -> result.append('_');
+                default -> result.appendCodePoint(codePoint);
             }
-            result.appendCodePoint(codePoint);
         });
 
+        result.append(" <<");
         return result.toString();
     }
 
@@ -110,6 +118,7 @@ public final class FontTextTransformer {
         return -1;
     }
 
+    // Runic: Elder Futhark-inspired mapping
     private static String toRunic(String input) {
         String upper = input.toUpperCase(Locale.ROOT);
         StringBuilder result = new StringBuilder(upper.length());
